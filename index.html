@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alquimia Nous · Laboratorio Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #14161A;
+    --bg-soft: #1C1F26;
+    --violet: #7C5CFF;
+    --violet-soft: rgba(124,92,255,0.15);
+    --lime: #B4F500;
+    --text: #F2F0EB;
+    --muted: #8A8D94;
+    --line: rgba(242,240,235,0.08);
+  }
+
+  *{margin:0; padding:0; box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+
+  h1,h2,h3,.display{
+    font-family:'Space Grotesk', sans-serif;
+  }
+
+  a{color:inherit; text-decoration:none;}
+
+  /* ---------- progress rail ---------- */
+  .rail{
+    position:fixed;
+    left:0; top:0;
+    width:4px; height:100%;
+    background:var(--line);
+    z-index:50;
+  }
+  .rail-fill{
+    width:100%;
+    height:0%;
+    background:linear-gradient(180deg, var(--violet), var(--lime));
+    transition:height 0.1s linear;
+  }
+  .rail-dots{
+    position:fixed;
+    left:14px;
+    top:0;
+    height:100%;
+    z-index:50;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-evenly;
+    padding:18vh 0;
+  }
+  .rail-dot{
+    width:8px; height:8px;
+    border-radius:50%;
+    background:var(--line);
+    border:1px solid var(--muted);
+    transition:background 0.3s, border-color 0.3s, transform 0.3s;
+    position:relative;
+  }
+  .rail-dot.active{
+    background:var(--lime);
+    border-color:var(--lime);
+    transform:scale(1.3);
+  }
+  .rail-dot span{
+    position:absolute;
+    left:18px; top:-6px;
+    font-size:11px;
+    color:var(--muted);
+    white-space:nowrap;
+    opacity:0;
+    transition:opacity 0.3s;
+  }
+  .rail-dot.active span{ color:var(--lime); opacity:1; }
+
+  @media (max-width:780px){
+    .rail-dots{display:none;}
+  }
+
+  /* ---------- fondo fijo global ---------- */
+  .fixed-bg{
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    z-index:-2;
+    overflow:hidden;
+  }
+  .fixed-bg img,
+  .fixed-bg video{
+    width:100%; height:100%;
+    object-fit:cover;
+  }
+  .fixed-bg-overlay{
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:linear-gradient(180deg, rgba(20,22,26,0.48), rgba(20,22,26,0.58));
+    z-index:-1;
+  }
+
+  /* ---------- header ---------- */
+  header{
+    position:fixed;
+    top:0; left:0; right:0;
+    padding:20px 6vw;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    z-index:40;
+    backdrop-filter:blur(10px);
+    background:rgba(20,22,26,0.45);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{
+    font-weight:700;
+    font-size:1.1rem;
+    letter-spacing:0.02em;
+  }
+  .logo span{color:var(--lime);}
+  .nav-cta{
+    border:1px solid var(--violet);
+    padding:8px 18px;
+    border-radius:100px;
+    font-size:0.85rem;
+    font-weight:500;
+    transition:background 0.25s, color 0.25s;
+  }
+  .nav-cta:hover{background:var(--violet); color:var(--bg);}
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:0 6vw;
+    padding-left:calc(6vw + 30px);
+    position:relative;
+  }
+  .hero::before{
+    content:'';
+    position:absolute;
+    top:-20%; right:-10%;
+    width:600px; height:600px;
+    background:radial-gradient(circle, var(--violet-soft), transparent 70%);
+    pointer-events:none;
+  }
+  .eyebrow{
+    color:var(--lime);
+    font-family:'Space Grotesk', sans-serif;
+    font-size:0.85rem;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    margin-bottom:24px;
+  }
+  .hero h1{
+  font-size:clamp(2.2rem, 6vw, 4.6rem);
+  font-weight:700;
+  line-height:1.05;
+  max-width:900px;
+  letter-spacing:-0.01em;
+  background:rgba(20,22,26,0.45);
+  display:inline;
+  box-decoration-break:clone;
+  -webkit-box-decoration-break:clone;
+  padding:0.1em 0.3em;
+  border-radius:8px;
+}
+  .hero h1 em{
+  font-style:normal;
+  color:var(--lime);
+}
+.hero-subtext{
+  margin-top:48px;
+  font-size:clamp(1.2rem, 2.1vw, 1.5rem);
+  max-width:560px;
+  color:#F2F0EB;
+  background:rgba(20,22,26,0.6);
+  padding:16px 20px;
+  border-radius:8px;
+  line-height:1.6;
+  display:block;
+}
+  .hero-actions{
+    margin-top:42px;
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:14px 28px;
+    border-radius:100px;
+    font-weight:600;
+    font-size:0.95rem;
+    transition:transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary{
+    background:var(--lime);
+    color:#14161A;
+  }
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(180,245,0,0.25);}
+  .btn-ghost{
+    border:1px solid var(--line);
+    color:var(--text);
+  }
+  .btn-ghost:hover{border-color:var(--muted); transform:translateY(-2px);}
+
+  .scroll-hint{
+    position:absolute;
+    bottom:60px; left:calc(6vw + 30px);
+    font-size:0.8rem;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .scroll-hint .line{
+    width:1px; height:28px;
+    background:var(--muted);
+    animation:scrollPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes scrollPulse{
+    0%,100%{opacity:0.2;}
+    50%{opacity:1;}
+  }
+
+  /* ---------- services section shell ---------- */
+  .services-intro{
+    padding:100px 6vw 40px;
+    padding-left:calc(6vw + 30px);
+    max-width:700px;
+    background:rgba(20,22,26,0.55);
+    backdrop-filter:blur(2px);
+  }
+  .services-intro .eyebrow{margin-bottom:18px;}
+  .services-intro h2{
+    font-size:clamp(1.8rem, 3.5vw, 2.6rem);
+    font-weight:600;
+    line-height:1.2;
+  }
+  .services-intro p{
+  margin-top:18px;
+  color:#D8D6D0;
+  font-size:1.2rem;
+  background:rgba(20,22,26,0.5);
+  display:inline;
+  box-decoration-break:clone;
+  -webkit-box-decoration-break:clone;
+  padding:0.2em 0.4em;
+  border-radius:6px;
+}
+
+  .service{
+    padding:64px 6vw;
+    padding-left:calc(6vw + 30px);
+    border-top:1px solid var(--line);
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:60px;
+    align-items:center;
+    position:relative;
+    background:rgba(20,22,26,0.55);
+    backdrop-filter:blur(2px);
+  }
+  .service::after{
+    content:'';
+    position:absolute;
+    bottom:0; left:0;
+    width:100%;
+    height:3px;
+    background:linear-gradient(90deg, var(--line-c1), var(--line-c2), var(--line-c3));
+  }
+  .service[data-level="1"]{ --line-c1:#7C5CFF; --line-c2:#B4F500; --line-c3:transparent; }
+  .service[data-level="2"]{ --line-c1:#B4F500; --line-c2:#FF6B5C; --line-c3:transparent; }
+  .service[data-level="3"]{ --line-c1:#FF6B5C; --line-c2:#FFC95C; --line-c3:transparent; }
+  .service[data-level="4"]{ --line-c1:#FFC95C; --line-c2:#7C5CFF; --line-c3:transparent; }
+  .service[data-level="5"]{ --line-c1:#7C5CFF; --line-c2:#5CD9FF; --line-c3:transparent; }
+  .service[data-level="6"]{ --line-c1:#B4F500; --line-c2:#7C5CFF; --line-c3:#B4F500; }
+  .service[data-level="7"]{ --line-c1:#5CD9FF; --line-c2:#FF6B5C; --line-c3:#B4F500; }
+  .service:nth-of-type(even){
+    background:rgba(28,31,38,0.65);
+  }
+  @media (max-width:900px){
+    .service{grid-template-columns:1fr; gap:32px; padding:48px 6vw 48px calc(6vw + 30px);}
+  }
+
+  .service-level{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:0.78rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--violet);
+    margin-bottom:14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .service-level .bar{
+    height:3px;
+    background:var(--violet);
+    border-radius:2px;
+  }
+
+  .service h3{
+    font-size:clamp(1.5rem, 2.6vw, 2.1rem);
+    font-weight:600;
+    margin-bottom:14px;
+  }
+  .service-desc{
+  color:#D8D6D0;
+  font-size:1.15rem;
+  margin-bottom:22px;
+  max-width:480px;
+  background:rgba(20,22,26,0.5);
+  display:inline;
+  box-decoration-break:clone;
+  -webkit-box-decoration-break:clone;
+  padding:0.2em 0.4em;
+  border-radius:6px;
+}
+  .service-features{
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-bottom:28px;
+  }
+  .service-features li{
+    font-size:1.08rem;
+    color:var(--text);
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .service-features li::before{
+    content:'';
+    width:6px; height:6px;
+    border-radius:50%;
+    background:var(--lime);
+    margin-top:7px;
+    flex-shrink:0;
+  }
+
+  .service-footer{
+    display:flex;
+    align-items:center;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+  .price{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:1.4rem;
+    font-weight:700;
+    color:var(--lime);
+  }
+  .price span{
+    font-size:0.75rem;
+    color:var(--muted);
+    font-weight:400;
+    display:block;
+    font-family:'Inter', sans-serif;
+  }
+
+  .service-visual{
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:rgba(255,255,255,0.02);
+    min-height:280px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    padding:30px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .placeholder-tag{
+    font-size:0.78rem;
+    color:var(--muted);
+    border:1px dashed var(--muted);
+    padding:10px 16px;
+    border-radius:8px;
+    font-family:'Space Grotesk', sans-serif;
+  }
+  .visual-link{
+    font-size:0.85rem;
+    color:var(--violet);
+    border:1px solid var(--violet);
+    padding:10px 22px;
+    border-radius:100px;
+    font-weight:500;
+    transition:background 0.25s, color 0.25s;
+  }
+  .visual-link:hover{background:var(--violet); color:#fff;}
+
+  /* ---------- bloque CTA: mensaje + botón grande "Ir" ---------- */
+  .service-cta-visual{
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:28px;
+    border:none;
+    background:none;
+    padding:0;
+    min-height:auto;
+  }
+  .service-cta-texto{
+    font-size:1.5rem;
+    font-weight:600;
+    color:var(--text);
+    font-family:'Space Grotesk', sans-serif;
+    line-height:1.4;
+  }
+  .service-cta-boton{
+    font-size:1.15rem;
+    padding:18px 48px;
+  }
+
+  /* ---------- demo bot opciones ---------- */
+  /* ---------- Boti: burbuja flotante ---------- */
+  .boti-launcher{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    cursor:pointer;
+    gap:10px;
+  }
+  .boti-bubble{
+    background:var(--lime);
+    color:#14161A;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:0.92rem;
+    padding:10px 18px;
+    border-radius:18px;
+    position:relative;
+    animation:botiFloat 2.4s ease-in-out infinite;
+    white-space:nowrap;
+  }
+  .boti-bubble::after{
+    content:'';
+    position:absolute;
+    bottom:-8px; left:50%;
+    transform:translateX(-50%);
+    border-width:8px 8px 0 8px;
+    border-style:solid;
+    border-color:var(--lime) transparent transparent transparent;
+  }
+  @keyframes botiFloat{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-6px); }
+  }
+  .boti-face{
+    width:84px; height:84px;
+    border-radius:50%;
+    background:linear-gradient(145deg, var(--violet), #5A3FD9);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:2.2rem;
+    box-shadow:0 8px 28px rgba(124,92,255,0.4);
+    transition:transform 0.25s;
+  }
+  .boti-launcher:hover .boti-face{ transform:scale(1.06); }
+  .boti-hint{
+    font-size:0.78rem;
+    color:var(--muted);
+  }
+
+  .bot-demo.open{
+    display:block;
+    animation:botiOpen 0.35s ease;
+  }
+  @keyframes botiOpen{
+    from{ opacity:0; transform:translateY(12px) scale(0.96); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+  .boti-close{
+    background:none;
+    border:none;
+    color:var(--muted);
+    font-size:0.85rem;
+    cursor:pointer;
+    margin-left:auto;
+  }
+  .boti-close:hover{ color:var(--text); }
+
+  .bot-demo{
+    display:none;
+    width:100%;
+    max-width:480px;
+    border:1px solid var(--line);
+    border-radius:18px;
+    background:#0F1115;
+    overflow:hidden;
+  }
+  .bot-demo-header{
+    background:var(--violet-soft);
+    padding:16px 22px;
+    font-size:1.05rem;
+    font-weight:600;
+    color:var(--violet);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .bot-demo-header .dot{
+    width:9px; height:9px;
+    border-radius:50%;
+    background:var(--lime);
+  }
+  .bot-demo-body{
+    padding:20px;
+    min-height:220px;
+    max-height:340px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    font-size:1rem;
+  }
+  .bubble{
+    max-width:88%;
+    padding:12px 17px;
+    border-radius:15px;
+    line-height:1.55;
+  }
+  .bubble.bot{
+    background:rgba(124,92,255,0.18);
+    align-self:flex-start;
+    border-top-left-radius:4px;
+  }
+  .bubble.user{
+    background:rgba(180,245,0,0.15);
+    align-self:flex-end;
+    border-top-right-radius:4px;
+    color:#E4FFAA;
+  }
+  .bot-demo-options{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    padding:16px 20px 22px;
+  }
+  .bot-opt{
+    font-size:0.9rem;
+    padding:10px 16px;
+    border:1px solid var(--violet);
+    border-radius:100px;
+    color:var(--violet);
+    cursor:pointer;
+    background:transparent;
+    transition:background 0.2s, color 0.2s;
+    font-family:'Inter', sans-serif;
+  }
+  .bot-opt:hover, .bot-opt:focus-visible{
+    background:var(--violet);
+    color:#fff;
+  }
+
+  /* ---------- producto estrella (bot IA) ---------- */
+  .service-star{
+    background:linear-gradient(135deg, rgba(124,92,255,0.20), rgba(180,245,0,0.10));
+    position:relative;
+    border-top:1px solid var(--violet);
+    border-bottom:1px solid var(--violet);
+  }
+  .star-glow{
+    position:absolute;
+    top:50%; left:50%;
+    width:500px; height:500px;
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(124,92,255,0.18), transparent 70%);
+    pointer-events:none;
+  }
+  .star-level{
+    color:var(--lime) !important;
+  }
+  .service-star h3{
+    font-size:clamp(1.8rem, 3.2vw, 2.6rem);
+  }
+  .star-price{
+    font-size:1.6rem;
+  }
+  .star-link{
+    background:var(--lime);
+    color:#14161A;
+    border-color:var(--lime);
+    font-weight:600;
+  }
+  .star-link:hover{background:transparent; color:var(--lime);}
+  .star-visual{
+    border:1px solid var(--violet);
+    background:rgba(124,92,255,0.06);
+    gap:18px;
+  }
+  .star-badge{
+    background:var(--lime);
+    color:#14161A;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:0.78rem;
+    padding:6px 16px;
+    border-radius:100px;
+    letter-spacing:0.02em;
+  }
+
+  /* ---------- bot IA: layout rediseñado con galería ---------- */
+  .bot-ia-section{
+    display:flex !important;
+    flex-direction:column;
+    gap:40px;
+    padding-top:80px !important;
+    padding-bottom:80px !important;
+  }
+  .bot-ia-intro{
+    max-width:760px;
+  }
+  .bot-ia-gallery{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:28px;
+  }
+  .bot-ia-card{
+    border:1px solid var(--violet);
+    border-radius:16px;
+    overflow:hidden;
+    background:rgba(124,92,255,0.06);
+    display:flex;
+    flex-direction:column;
+  }
+  .bot-ia-card img{
+    width:100%;
+    display:block;
+  }
+  .bot-ia-card-tag{
+    padding:16px 18px;
+    font-family:'Space Grotesk', sans-serif;
+    font-size:1.05rem;
+    font-weight:600;
+    color:var(--lime);
+    text-align:center;
+  }
+  .bot-ia-footer{
+    display:flex;
+    align-items:center;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+  @media (max-width:900px){
+    .bot-ia-gallery{
+      grid-template-columns:1fr;
+    }
+  }
+
+  /* ---------- mantenimiento mensual ---------- */
+  .mantenimiento-section{
+    padding:80px 6vw;
+    border-top:1px solid var(--line);
+  }
+  .mantenimiento-inner{
+    max-width:860px;
+  }
+  .mantenimiento-titulo{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:clamp(2rem, 4vw, 3rem);
+    font-weight:700;
+    color:var(--text);
+    margin-bottom:18px;
+  }
+  .mantenimiento-desc{
+    font-size:1.1rem;
+    color:#D8D6D0;
+    line-height:1.7;
+    max-width:640px;
+    margin-bottom:40px;
+  }
+  .mantenimiento-cards{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+    margin-bottom:28px;
+  }
+  .mantenimiento-card{
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:32px;
+    background:rgba(255,255,255,0.02);
+  }
+  .mantenimiento-card-alt{
+    border-color:rgba(180,245,0,0.2);
+    background:rgba(180,245,0,0.03);
+  }
+  .mantenimiento-precio{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:2.4rem;
+    font-weight:700;
+    color:var(--lime);
+    margin-bottom:20px;
+  }
+  .mantenimiento-precio span{
+    font-size:1.1rem;
+    font-weight:400;
+    color:var(--muted);
+  }
+  .mantenimiento-lista{
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .mantenimiento-lista li{
+    font-size:1rem;
+    color:var(--text);
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .mantenimiento-lista li::before{
+    content:'';
+    width:6px; height:6px;
+    border-radius:50%;
+    background:var(--lime);
+    margin-top:7px;
+    flex-shrink:0;
+  }
+  .mantenimiento-precio-alt{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:1.2rem;
+    font-weight:700;
+    color:var(--lime);
+    margin-bottom:16px;
+  }
+  .mantenimiento-extra{
+    font-size:1rem;
+    color:#D8D6D0;
+    line-height:1.7;
+  }
+  .mantenimiento-aclaracion{
+    font-size:0.95rem;
+    color:var(--muted);
+    max-width:560px;
+  }
+  @media(max-width:700px){
+    .mantenimiento-cards{
+      grid-template-columns:1fr;
+    }
+  }
+
+  /* ---------- final CTA ---------- */
+  .final-cta{
+    padding:120px 6vw;
+    padding-left:calc(6vw + 30px);
+    text-align:center;
+    border-top:1px solid var(--line);
+    background:rgba(20,22,26,0.6);
+    backdrop-filter:blur(2px);
+  }
+  .final-cta h2{
+    font-size:clamp(1.8rem, 4vw, 3rem);
+    font-weight:700;
+    max-width:760px;
+    margin:0 auto 20px;
+  }
+  .final-cta p{
+    color:var(--muted);
+    max-width:480px;
+    margin:0 auto 36px;
+  }
+
+  footer{
+    padding:32px 6vw;
+    padding-left:calc(6vw + 30px);
+    border-top:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    font-size:0.82rem;
+    color:var(--muted);
+    background:rgba(20,22,26,0.7);
+  }
+
+  .sr-only:focus{
+    position:fixed; top:10px; left:10px;
+    background:var(--lime); color:#14161A;
+    padding:8px 14px; border-radius:8px; z-index:100;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    .scroll-hint .line{animation:none;}
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- FONDO FIJO GLOBAL: elegí UNA de las dos opciones y borrá/comentá la otra -->
+
+<div class="fixed-bg">
+  <video autoplay muted loop playsinline>
+    <source src="media/pagweb.mp4" type="video/mp4">
+  </video>
+</div>
+-->
+
+<div class="fixed-bg-overlay"></div>
+
+<a href="#servicios" class="sr-only" style="position:absolute; left:-9999px;">Saltar a servicios</a>
+
+<div class="rail"><div class="rail-fill" id="railFill"></div></div>
+<div class="rail-dots" id="railDots"></div>
+
+<header>
+  <div class="logo">Alquimia <span>Nous</span></div>
+  <a href="#contacto" class="nav-cta">Consultá sin compromiso</a>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">Laboratorio Digital</div>
+  <h1>No pierdas más clientes.<br>Hacé que tu presencia <em>en línea</em> trabaje para vos.</h1>
+  <p><span class="hero-subtext">De la landing más simple al producto interactivo con IA: siete niveles de soluciones digitales que convierten visitas en clientes. Elegí dónde está tu negocio hoy.</span></p>
+  <div class="hero-actions">
+    
+    <a href="https://wa.me/5491176157023?text=Hola%2C%20quiero%20consultar%20sobre%20sus%20servicios" target="_blank" class="btn btn-primary">Hablar por WhatsApp</a>
+  </div>
+  <div class="scroll-hint"><div class="line"></div> Scrolleá para ver los niveles</div>
+</section>
+
+<div class="services-intro" id="servicios">
+  <div class="eyebrow">El catálogo</div>
+  <h2>Siete niveles, un mismo objetivo: que tu negocio trabaje mientras vos vivís tu vida.</h2>
+  <p>Cada nivel suma una capa de complejidad y de poder de conversión. Empezá donde tenga sentido para tu negocio hoy, y escalá cuando lo necesites.</p>
+</div>
+
+<!-- ============ NIVEL 1 — LANDING SIMPLE ============ -->
+<section class="service" id="landing-simple" data-level="1">
+  <div class="service-content">
+    <div class="service-level"><div class="bar" style="width:24px;"></div>Nivel 01 · Presencia básica</div>
+    <h3>Landing simple</h3>
+    <p class="service-desc" style="font-size:1.1rem;">Una página, toda la información que tu negocio necesita mostrar. Si hoy alguien te busca en Google o le compartís un link y no encuentra nada, esa es la primera venta que ya perdiste. Esta es la versión más directa para resolver eso: quién sos, qué ofrecés y cómo te contactan, sin vueltas.</p>
+    <ul class="service-features" style="font-size:1.05rem;">
+      <li>Diseño a medida, responsive (se ve bien en celular y compu)</li>
+      <li>Botón de contacto directo a WhatsApp</li>
+      <li>Carga rápida, lista en pocos días</li>
+    </ul>
+    <div class="service-footer">
+      <div class="price">Desde $150.000 <span>pago único · hosting gratuito incluido</span></div>
+    </div>
+    <p style="font-size:1rem; color:var(--muted); margin-top:10px;">Tu web queda online gratis, funcionando completa, con una dirección de Cloudflare (ej. tu-negocio.pages.dev). Si en algún momento querés tu propio dominio (tunegocio.com.ar), se suma aparte: desde $200.000 cada 2 años.</p>
+  </div>
+  <div class="service-visual service-cta-visual">
+    <p class="service-cta-texto">Tu landing se puede ver así — o podemos pensar otros diseños a tu medida.</p>
+    <a href="https://web-simple.ruthvaleriaal.workers.dev" target="_blank" class="btn btn-primary service-cta-boton">Ir →</a>
+  </div>
+</section>
+
+<!-- ============ NIVEL 2 — LANDING OPTIMIZADA ============ -->
+<section class="service" id="landing-optimizada" data-level="2">
+  <div class="service-content">
+    <div class="service-level"><div class="bar" style="width:24px;"></div>Nivel 02 · Presencia que convierte</div>
+    <h3>Landing optimizada</h3>
+    <p class="service-desc" style="font-size:1.1rem;">Tener una página no es lo mismo que tener una página que venda. Acá el diseño y los textos están pensados con una sola meta: que quien entre se quede, entienda tu propuesta en segundos, y dé el siguiente paso. Cada sección — testimonios, preguntas frecuentes, llamados a la acción — está puesta donde realmente influye en la decisión.</p>
+    <ul class="service-features" style="font-size:1.05rem;">
+      <li>Copywriting orientado a conversión</li>
+      <li>Sección de testimonios y preguntas frecuentes</li>
+      <li>Optimizada para velocidad y SEO básico</li>
+    </ul>
+    <div class="service-footer">
+      <div class="price">Desde $320.000 <span>pago único · hosting gratuito incluido</span></div>
+    </div>
+    <p style="font-size:1rem; color:var(--muted); margin-top:10px;">Tu web queda online gratis y completa, con una dirección de Cloudflare. El dominio propio (tunegocio.com.ar) es opcional, no afecta el funcionamiento: desde $200.000 cada 2 años.</p>
+  </div>
+  <div class="service-visual service-cta-visual">
+    <p class="service-cta-texto">Esta misma página que estás viendo es nuestro ejemplo.</p>
+    <a href="#" onclick="alert('¡Sorpresa! Esta misma página que estás viendo ahora es un ejemplo de landing optimizada. La hicimos con la misma lógica que le proponemos a tu negocio: estructura, textos y llamados a la acción pensados para convertir.'); return false;" class="btn btn-primary service-cta-boton">Ir →</a>
+  </div>
+</section>
+
+
+<!-- ============ NIVEL 3 — CATÁLOGO SIMPLE ============ -->
+<section class="service" id="catalogo" data-level="3">
+  <div class="service-content">
+    <div class="service-level"><div class="bar" style="width:24px;"></div>Nivel 03 · Catálogo básico</div>
+    <h3>Catálogo simple</h3>
+    <p class="service-desc" style="font-size:1.1rem;">Ideal si vendés por WhatsApp pero estás cansada de mandar fotos una por una. Acá subís todos tus productos a un mismo scroll, con su descripción y precio. Tu cliente navega cómodo, elige lo que le interesa, y te escribe directo por ese producto puntual — vos seguís cerrando la venta como siempre, pero ya no tenés que mostrar el catálogo entero por chat.</p>
+    <ul class="service-features" style="font-size:1.05rem;">
+      <li>Catálogo completo en una sola página, scroll fluido</li>
+      <li>Descripción breve por producto</li>
+      <li>Botón de WhatsApp individual en cada producto</li>
+    </ul>
+    <div class="service-footer">
+      <div class="price">Desde $250.000 <span>pago único · hosting gratuito incluido</span></div>
+    </div>
+    <p style="font-size:1rem; color:var(--muted); margin-top:10px;">El precio final depende de la cantidad de productos a cargar (no es lo mismo un catálogo de 25 que de 100+). Tu catálogo queda online gratis y completo; el dominio propio es opcional, desde $200.000 cada 2 años.</p>
+  </div>
+  <div class="service-visual service-cta-visual">
+    <p class="service-cta-texto">Tu catálogo se puede ver así — o podemos pensar otros diseños a tu medida.</p>
+    <a href="https://catalogo-simple.ruthvaleriaal.workers.dev" target="_blank" class="btn btn-primary service-cta-boton">Ir →</a>
+  </div>
+</section>
+
+<!-- ============ NIVEL 4 — CATÁLOGO POR CATEGORÍAS ============ -->
+<section class="service" id="catalogo-categorias" data-level="4">
+  <div class="service-content">
+    <div class="service-level"><div class="bar" style="width:24px;"></div>Nivel 04 · Catálogo integrado</div>
+    <h3>Catálogo por categorías</h3>
+    <p class="service-desc" style="font-size:1.1rem;">Cuando el negocio crece y los productos se multiplican, un solo scroll deja de alcanzar. Esta versión organiza todo por categorías, con filtros y carrito de compra propio: tu cliente arma su pedido completo dentro de la página, sin depender de ida y vuelta por chat. El pedido final te llega ya armado, listo para confirmar.</p>
+    <ul class="service-features" style="font-size:1.05rem;">
+      <li>Navegación por categorías y filtros</li>
+      <li>Carrito de compra con resumen de pedido</li>
+      <li>Pedido final enviado por WhatsApp o email</li>
+    </ul>
+    <div class="service-footer">
+      <div class="price">Desde $420.000 <span>pago único · hosting gratuito incluido</span></div>
+    </div>
+    <p style="font-size:1rem; color:var(--muted); margin-top:10px;">El precio final depende de la cantidad de productos y categorías a organizar. Tu catálogo queda online gratis y completo; el dominio propio es opcional, desde $200.000 cada 2 años.</p>
+  </div>
+  <div class="service-visual service-cta-visual">
+    <p class="service-cta-texto">Tu catálogo se puede ver así — o podemos pensar otros diseños a tu medida.</p>
+    <a href="https://catalogo-carrito-categorias.ruthvaleriaal.workers.dev" target="_blank" class="btn btn-primary service-cta-boton">Ir →</a>
+  </div>
+</section>
+
+<!-- ============ NIVEL 5 — BOT AUTOMÁTICO ============ -->
+<section class="service" id="bot-opciones" data-level="5">
+  <div class="service-content">
+    <div class="service-level"><div class="bar" style="width:24px;"></div>Nivel 05 · Atención automática</div>
+    <h3>Bot automático</h3>
+    <p class="service-desc" style="font-size:1.1rem;">Las mismas preguntas se repiten todo el día: horarios, ubicación, precios. Este bot las responde solo, al instante, sin que vos tengas que estar atrás del teléfono. No usa inteligencia artificial — es un árbol de respuestas armado a medida de tu negocio, así que el costo es fijo y predecible, sin sorpresas a fin de mes. Probalo acá mismo:</p>
+    <ul class="service-features" style="font-size:1.05rem;">
+      <li>Árbol de respuestas a medida de tu negocio</li>
+      <li>Sin costo variable: funciona siempre igual, sin sorpresas</li>
+      <li>Se integra a cualquier landing, catálogo o web que ya tengas</li>
+    </ul>
+    <div class="service-footer">
+      <div class="price">Desde $150.000 <span>pago único</span></div>
+    </div>
+    <p style="font-size:1rem; color:var(--muted); margin-top:10px;">El bot queda funcionando completo con ese pago único, sin nada más que abonar. Si más adelante querés que le agreguemos o cambiemos respuestas, ofrecemos mantenimiento opcional desde $20.000/mes — pero no es necesario para que funcione.</p>
+  </div>
+  <div class="service-visual" style="min-height:420px; padding:24px;">
+    <div class="boti-launcher" id="botiLauncher">
+      <div class="boti-bubble">Tocá y hablá con Boti 👋</div>
+      <div class="boti-face">🤖</div>
+      <div class="boti-hint">Demo en vivo · sin costo</div>
+    </div>
+    <div class="bot-demo" id="botDemo">
+      <div class="bot-demo-header">
+        <span class="dot"></span> Boti · Asistente de Alquimia Nous
+        <button class="boti-close" id="botiClose">✕ cerrar</button>
+      </div>
+      <div class="bot-demo-body" id="botBody">
+        <div class="bubble bot">¡Hola! Soy Boti 🤖 Preguntame sobre los servicios de Alquimia Nous.</div>
+      </div>
+      <div class="bot-demo-options" id="botOptions">
+        <button class="bot-opt" data-r="que_hacen">¿Qué servicios ofrecen?</button>
+        <button class="bot-opt" data-r="precio">¿Cuánto cuesta?</button>
+        <button class="bot-opt" data-r="tiempo">¿Cuánto tarda?</button>
+        <button class="bot-opt" data-r="bot_ia">Quiero el bot con IA</button>
+        <button class="bot-opt" data-r="diferencia_bots">¿Qué diferencia hay entre este bot y el bot con IA?</button>
+        <button class="bot-opt" data-r="bot_en_landing">¿Sale más barato si le pongo un bot a mi landing?</button>
+        <button class="bot-opt" data-r="sitio_educativo">Quiero crear un sitio educativo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NIVEL 6 — BOT IA (PRODUCTO ESTRELLA) ============ -->
+<section class="service service-star bot-ia-section" id="bot-ia" data-level="6">
+  <div class="star-glow"></div>
+  <div class="bot-ia-intro">
+    <div class="service-level star-level"><div class="bar" style="width:24px; background:var(--lime);"></div>Nivel 06 · Producto estrella ⚡</div>
+    <h3>Bot con IA</h3>
+    <p class="service-desc" style="max-width:680px;">Esto es lo que nos diferencia. Cuando un árbol de opciones no alcanza porque cada cliente pregunta distinto, este asistente entiende lenguaje natural y responde con criterio propio, usando el contexto real de tu negocio — no son respuestas fijas, es una conversación de verdad, las 24 horas, todos los días.</p>
+    <ul class="service-features" style="max-width:680px;">
+      <li>Conversación libre, sin límite de opciones predefinidas</li>
+      <li>Entiende preguntas complejas y responde con contexto del negocio</li>
+      <li>Disponible 24/7, atendiendo mientras vos descansás</li>
+      <li>Se integra a cualquier landing, catálogo o web que ya tengas</li>
+    </ul>
+  </div>
+
+  <div class="bot-ia-gallery">
+    <div class="bot-ia-card">
+      <img src="media/boti1.png" alt="Ejemplo de conversación: el bot entiende una pregunta vaga sobre cosmética natural">
+      <div class="bot-ia-card-tag">Entiende lo que no sabés cómo preguntar</div>
+    </div>
+    <div class="bot-ia-card">
+      <img src="media/boti2.png" alt="Ejemplo de conversación: el bot resuelve una objeción técnica de integración">
+      <div class="bot-ia-card-tag">Resuelve objeciones técnicas reales</div>
+    </div>
+    <div class="bot-ia-card">
+      <img src="media/boti3.png" alt="Ejemplo de conversación: el bot maneja un flujo de consulta médica con varios pasos">
+      <div class="bot-ia-card-tag">Maneja conversaciones de varios pasos</div>
+    </div>
+  </div>
+
+  <div class="bot-ia-footer">
+    <div class="price star-price">Desde $600.000 <span>según volumen y complejidad</span></div>
+    <a href="#contacto" class="visual-link star-link">Quiero el bot con IA →</a>
+  </div>
+  <p style="font-size:0.78rem; color:var(--muted); padding-left:calc(6vw + 30px); margin-top:-10px;">No incluye el costo de uso de la IA (según volumen de consultas) ni la API de WhatsApp Business — eso se contrata aparte, directo con el proveedor, según tu volumen real.</p>
+</section>
+
+<!-- ============ NIVEL 7 — INTERACTIVA ============ -->
+<section class="service" id="interactiva" data-level="7" style="padding-bottom:90px;">
+  <div class="service-content">
+    <div class="service-level"><div class="bar" style="width:24px;"></div>Nivel 07 · Producto completo</div>
+    <h3>Página interactiva</h3>
+    <p class="service-desc" style="font-size:1.1rem;">El nivel más alto del catálogo: un producto digital completo, no solo una página. Pensada para vender contenido o servicios complejos de punta a punta — el cliente paga, recibe acceso automáticamente, e interactúa con contenido propio y un chat con IA, todo dentro de una misma plataforma que vos administrás.</p>
+    <ul class="service-features" style="font-size:1.05rem;">
+      <li>Múltiples páginas interactivas, no solo scroll</li>
+      <li>Pagos integrados (MercadoPago u otra pasarela)</li>
+      <li>Chat con IA incorporado al producto</li>
+      <li>Entrega automática por email tras la compra</li>
+    </ul>
+    <div class="service-footer">
+      <div class="price">Desde $900.000 <span>según alcance del proyecto · hosting gratuito incluido</span></div>
+    </div>
+    <p style="font-size:1rem; color:var(--muted); margin-top:10px;">Tu plataforma queda online gratis y completa, con una dirección de Cloudflare. El dominio propio es opcional: desde $200.000 cada 2 años.</p>
+  </div>
+  <div class="service-visual service-cta-visual">
+    <p class="service-cta-texto">Tu página se puede ver así — o podemos pensar otros diseños a tu medida.</p>
+    <a href="https://exploremos-juntos-alquimia-nous.ruthvaleriaal.workers.dev" target="_blank" class="btn btn-primary service-cta-boton">Ir →</a>
+  </div>
+</section>
+
+
+
+<!-- ============ MANTENIMIENTO ============ -->
+<section class="mantenimiento-section">
+  <div class="mantenimiento-inner">
+    <div class="service-level" style="margin-bottom:18px;"><div class="bar" style="width:24px;"></div>Servicio adicional</div>
+    <h3 class="mantenimiento-titulo">Mantenimiento mensual</h3>
+    <p class="mantenimiento-desc">Una vez que tu web está lista, podemos seguir acompañándote. Si necesitás actualizar precios, cargar productos nuevos o hacer cambios chicos a lo largo del tiempo, este plan te cubre sin sorpresas.</p>
+
+    <div class="mantenimiento-cards">
+      <div class="mantenimiento-card">
+        <div class="mantenimiento-precio">$30.000<span>/mes</span></div>
+        <ul class="mantenimiento-lista">
+          <li>Hasta 10 productos nuevos por mes</li>
+          <li>Cambios chicos: textos, precios, fotos, horarios</li>
+          <li>Aplicable a cualquier nivel del catálogo</li>
+        </ul>
+      </div>
+      <div class="mantenimiento-card mantenimiento-card-alt">
+        <div class="mantenimiento-precio-alt">¿Más de 10 productos?</div>
+        <p class="mantenimiento-extra">Se suma $30.000 por cada 10 productos adicionales dentro del mismo mes. Siempre con previo acuerdo, sin cobros sorpresa.</p>
+      </div>
+    </div>
+
+    <p class="mantenimiento-aclaracion">No incluye rediseños, funcionalidad nueva ni proyectos que impliquen desarrollo desde cero — eso se cotiza aparte.</p>
+  </div>
+</section>
+
+<!-- ============ CTA FINAL ============ -->
+<section class="final-cta" id="contacto">
+  <div class="eyebrow" style="display:flex; justify-content:center;">Charlemos</div>
+  <h2>¿No sabés por dónde empezar?</h2>
+  <p>Contame en qué etapa está tu negocio y te ayudo a elegir el nivel que tiene sentido para vos. Sin compromiso.</p>
+  <a href="https://wa.me/5491176157023?text=Hola%2C%20quiero%20consultar%20sobre%20sus%20servicios" class="btn btn-primary" style="font-size:1.05rem; padding:16px 34px;">Escribir por WhatsApp</a>
+</section>
+
+<footer>
+  <div>Alquimia Nous · Laboratorio Digital</div>
+  <div>Buenos Aires, Argentina</div>
+</footer>
+
+<script>
+  // Progress rail
+  const railFill = document.getElementById('railFill');
+  const sections = document.querySelectorAll('[data-level]');
+  const railDots = document.getElementById('railDots');
+
+  const labels = {
+    1:'Landing simple', 2:'Landing optimizada', 3:'Catálogo simple',
+    4:'Catálogo por categorías', 5:'Bot automático', 6:'Bot con IA ⚡', 7:'Interactiva'
+  };
+
+  sections.forEach(sec=>{
+    const lvl = sec.dataset.level;
+    const dot = document.createElement('div');
+    dot.className = 'rail-dot';
+    dot.dataset.level = lvl;
+    dot.innerHTML = `<span>${labels[lvl]}</span>`;
+    railDots.appendChild(dot);
+  });
+
+  function updateRail(){
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = Math.min(100, (scrollTop / docHeight) * 100);
+    railFill.style.height = pct + '%';
+
+    let current = null;
+    sections.forEach(sec=>{
+      const rect = sec.getBoundingClientRect();
+      if(rect.top < window.innerHeight * 0.5 && rect.bottom > window.innerHeight * 0.2){
+        current = sec.dataset.level;
+      }
+    });
+    document.querySelectorAll('.rail-dot').forEach(d=>{
+      d.classList.toggle('active', d.dataset.level === current);
+    });
+  }
+  window.addEventListener('scroll', updateRail);
+  updateRail();
+
+  // Bot demo (prearmado, sin costo de API)
+  const responses = {
+    que_hacen: "Ofrecemos 7 niveles de soluciones digitales: landing simple, landing optimizada, catálogo simple, catálogo por categorías, bot automático (como este 😉), bot con IA, y páginas interactivas completas. Podés scrollear la página para ver cada nivel en detalle.",
+    precio: "Cada nivel tiene un precio distinto según su complejidad — los valores exactos los vas a encontrar en cada sección de esta página. Para un presupuesto a medida de tu negocio, lo mejor es escribirnos por WhatsApp.",
+    tiempo: "El tiempo varía según el nivel: una landing simple es lo más rápido de entregar, mientras que una página interactiva completa lleva más tiempo de desarrollo. Contanos qué necesitás y te damos un plazo estimado.",
+    bot_ia: "¡Buena elección! El bot con IA es nuestro producto estrella: conversación libre, sin opciones fijas, disponible 24/7. Te recomiendo escribirnos por WhatsApp para armar una demo con el contexto real de tu negocio.",
+    diferencia_bots: "La diferencia clave: yo (bot automático) respondo con un árbol de opciones fijo, como estas que estás tocando ahora — funciono siempre igual, sin costo variable. El bot con IA entiende lenguaje natural y responde preguntas que no estaban previstas, como una conversación real. Si tus clientes suelen preguntar cosas muy variadas, el bot con IA conviene más.",
+    bot_en_landing: "¡Sí! Agregar un bot automático a una landing que ya tenés (tuya o nuestra) sale más barato que pedirlo junto con la web nueva, porque no hay que diseñar ni desarrollar la página desde cero. Contanos qué landing tenés y te armamos un presupuesto puntual por WhatsApp.",
+    sitio_educativo: "¡Genial! Un sitio educativo suele encajar en nuestro nivel de Página interactiva: contenido propio organizado en varias páginas, posibilidad de pagos integrados si vendés cursos o accesos, y un chat con IA para acompañar al alumno. Escribinos por WhatsApp y charlamos sobre tu proyecto puntual."
+  };
+
+  const botBody = document.getElementById('botBody');
+  document.getElementById('botOptions').addEventListener('click', (e)=>{
+    const btn = e.target.closest('.bot-opt');
+    if(!btn) return;
+
+    const userBubble = document.createElement('div');
+    userBubble.className = 'bubble user';
+    userBubble.textContent = btn.textContent;
+    botBody.appendChild(userBubble);
+
+    const botBubble = document.createElement('div');
+    botBubble.className = 'bubble bot';
+    botBubble.textContent = responses[btn.dataset.r] || "Gracias por tu consulta, te responderemos a la brevedad.";
+    setTimeout(()=>{
+      botBody.appendChild(botBubble);
+      botBody.scrollTop = botBody.scrollHeight;
+    }, 400);
+  });
+
+  // Boti: abrir/cerrar chat desde la burbuja flotante
+  const botiLauncher = document.getElementById('botiLauncher');
+  const botDemo = document.getElementById('botDemo');
+  const botiClose = document.getElementById('botiClose');
+
+  botiLauncher.addEventListener('click', ()=>{
+    botDemo.classList.add('open');
+    botiLauncher.style.display = 'none';
+  });
+  botiClose.addEventListener('click', ()=>{
+    botDemo.classList.remove('open');
+    botiLauncher.style.display = 'flex';
+  });
+</script>
+
+</body>
+</html>
